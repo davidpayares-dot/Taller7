@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="Author" content="David Payares">
+  <title>Rick and Morty - Personaje</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1a1a2e;
+      color: #e6e6e6;
+      font-family: Arial, sans-serif;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00b4d8, #90e0a0);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      color: #1a1a2e;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #1a1a2e;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .btn-volver {
+      background-color: #aaff00;
+      color: #1a1a2e;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-volver:hover {
+      background-color: #88cc00;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 30px 60px;
+    }
+
+    .detalle-card {
+      background-color: #16213e;
+      border: 1px solid #2a3a4e;
+      border-radius: 12px;
+      display: flex;
+      gap: 30px;
+      padding: 30px;
+      margin-bottom: 40px;
+    }
+
+    .detalle-card img {
+      width: 220px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .info {
+      flex: 1;
+    }
+
+    .info h2 {
+      font-size: 1.8rem;
+      color: #aaff00;
+      margin-bottom: 20px;
+    }
+
+    .info-boxes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .info-box {
+      background-color: #0f172a;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .info-box small {
+      display: block;
+      color: #8b9ab1;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .info-box strong {
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    .episodios-titulo {
+      font-size: 1.2rem;
+      color: #aaff00;
+      margin-bottom: 16px;
+    }
+
+    .episodios-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .episodio-card {
+      background-color: #16213e;
+      border: 1px solid #2a3a4e;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .episodio-card h4 {
+      color: #00b4d8;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .episodio-card p {
+      font-size: 0.8rem;
+      color: #8b9ab1;
+      line-height: 1.6;
+    }
+
+    .episodio-card p span {
+      color: #c8d3df;
+    }
+
+    .mensaje {
+      text-align: center;
+      padding: 80px;
+      color: #8b9ab1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Detalle del personaje</h1>
+  <p>Información completa obtenida desde la API</p>
+  <a class="btn-volver" href="index.html">Volver al inicio</a>
+</div>
+
+<div class="container" id="container">
+  <p class="mensaje">Cargando personaje...</p>
+</div>
+
+<script>
+  var id = localStorage.getItem('personajeId');
+
+  if (!id) {
+    document.getElementById('container').innerHTML = '<p class="mensaje">No se seleccionó ningún personaje.</p>';
+  } else {
+    fetch('https://rickandmortyapi.com/api/character/' + id)
+      .then(function(res) { return res.json(); })
+      .then(function(c) {
+        var episodiosUrls = c.episode || [];
+
+        var html = '';
+        html += '<div class="detalle-card">';
+        html += '<img src="' + c.image + '" alt="' + c.name + '">';
+        html += '<div class="info">';
+        html += '<h2>' + c.name + '</h2>';
+        html += '<div class="info-boxes">';
+        html += '<div class="info-box"><small>Estado</small><strong>' + (c.status || 'unknown') + '</strong></div>';
+        html += '<div class="info-box"><small>Especie</small><strong>' + (c.species || 'unknown') + '</strong></div>';
+        html += '<div class="info-box"><small>Género</small><strong>' + (c.gender || 'unknown') + '</strong></div>';
+        html += '<div class="info-box"><small>Origen</small><strong>' + (c.origin ? c.origin.name : 'unknown') + '</strong></div>';
+        html += '<div class="info-box"><small>Ubicación actual</small><strong>' + (c.location ? c.location.name : 'unknown') + '</strong></div>';
+        html += '<div class="info-box"><small>Cantidad de episodios</small><strong>' + episodiosUrls.length + '</strong></div>';
+        html += '</div></div></div>';
+
+        html += '<h3 class="episodios-titulo">Episodios donde aparece</h3>';
+        html += '<div class="episodios-grid" id="episodios-grid"><p style="color:#8b9ab1">Cargando episodios...</p></div>';
+
+        document.getElementById('container').innerHTML = html;
+
+        // Cargar los episodios
+        var idsEpisodios = episodiosUrls.map(function(url) {
+          return url.split('/').pop();
+        });
+
+        fetch('https://rickandmortyapi.com/api/episode/' + idsEpisodios.join(','))
+          .then(function(res) { return res.json(); })
+          .then(function(episodios) {
+            // Si solo hay 1 episodio la API devuelve objeto, no array
+            if (!Array.isArray(episodios)) {
+              episodios = [episodios];
+            }
+            var eHtml = '';
+            for (var i = 0; i < episodios.length; i++) {
+              var ep = episodios[i];
+              eHtml += '<div class="episodio-card">';
+              eHtml += '<h4>' + ep.name + '</h4>';
+              eHtml += '<p>Código: <span>' + ep.episode + '</span></p>';
+              eHtml += '<p>Fecha: <span>' + ep.air_date + '</span></p>';
+              eHtml += '</div>';
+            }
+            document.getElementById('episodios-grid').innerHTML = eHtml;
+          })
+          .catch(function() {
+            document.getElementById('episodios-grid').innerHTML = '<p style="color:#8b9ab1">Error al cargar episodios.</p>';
+          });
+      })
+      .catch(function() {
+        document.getElementById('container').innerHTML = '<p class="mensaje">Error al cargar el personaje.</p>';
+      });
+  }
+</script>
+
+</body>
+</html>

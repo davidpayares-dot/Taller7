@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="Author" content="David Payares">
+  <title>Rick and Morty</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1a1a2e;
+      color: #e6e6e6;
+      font-family: Arial, sans-serif;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00b4d8, #90e0a0);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      color: #1a1a2e;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .header h1 span {
+      color: #ffffff;
+    }
+
+    .header p {
+      color: #1a1a2e;
+      font-size: 0.95rem;
+    }
+
+    .filtros {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 25px 20px;
+      flex-wrap: wrap;
+    }
+
+    .filtros input {
+      background-color: #16213e;
+      border: 1px solid #2a3a4e;
+      color: #e6e6e6;
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 350px;
+    }
+
+    .filtros input::placeholder {
+      color: #5a6a7e;
+    }
+
+    .filtros select {
+      background-color: #16213e;
+      border: 1px solid #2a3a4e;
+      color: #e6e6e6;
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 180px;
+    }
+
+    .filtros button {
+      background-color: #aaff00;
+      color: #1a1a2e;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .filtros button:hover {
+      background-color: #88cc00;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 10px 40px 50px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: #16213e;
+      border: 1px solid #2a3a4e;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: #aaff00;
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .card-info {
+      padding: 14px;
+    }
+
+    .card-info h3 {
+      color: #aaff00;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .card-info p {
+      font-size: 0.8rem;
+      color: #8b9ab1;
+      line-height: 1.7;
+    }
+
+    .card-info p span {
+      color: #c8d3df;
+    }
+
+    .btn-ver {
+      display: inline-block;
+      margin-top: 10px;
+      background-color: #aaff00;
+      color: #1a1a2e;
+      font-weight: bold;
+      padding: 7px 16px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .btn-ver:hover {
+      background-color: #88cc00;
+    }
+
+    .mensaje {
+      text-align: center;
+      padding: 60px;
+      color: #8b9ab1;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Rick and Morty <span>API</span></h1>
+  <p>Listado de personajes consumiendo una API pública</p>
+</div>
+
+<div class="filtros">
+  <input type="text" id="buscador" placeholder="Buscar personaje por nombre..." />
+  <select id="estado">
+    <option value="">Todos los estados</option>
+    <option value="alive">Alive</option>
+    <option value="dead">Dead</option>
+    <option value="unknown">Unknown</option>
+  </select>
+  <button onclick="buscar()">Buscar</button>
+</div>
+
+<div class="grid" id="grid">
+  <p class="mensaje">Cargando personajes...</p>
+</div>
+
+<script>
+  var paginaActual = 1;
+  var urlBase = 'https://rickandmortyapi.com/api/character';
+
+  function cargarPersonajes(url) {
+    document.getElementById('grid').innerHTML = '<p class="mensaje">Cargando personajes...</p>';
+    fetch(url)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        mostrarCards(data.results || []);
+      })
+      .catch(function() {
+        document.getElementById('grid').innerHTML = '<p class="mensaje">Error al cargar los personajes.</p>';
+      });
+  }
+
+  function mostrarCards(lista) {
+    var grid = document.getElementById('grid');
+    if (!lista || lista.length === 0) {
+      grid.innerHTML = '<p class="mensaje">No se encontraron personajes.</p>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i];
+      html += '<div class="card" onclick="verPersonaje(' + p.id + ')">';
+      html += '<img src="' + p.image + '" alt="' + p.name + '">';
+      html += '<div class="card-info">';
+      html += '<h3>' + p.name + '</h3>';
+      html += '<p>Estado: <span>' + (p.status || 'unknown') + '</span></p>';
+      html += '<p>Especie: <span>' + (p.species || 'unknown') + '</span></p>';
+      html += '<p>Género: <span>' + (p.gender || 'unknown') + '</span></p>';
+      html += '<p>Origen: <span>' + (p.origin ? p.origin.name : 'unknown') + '</span></p>';
+      html += '<button class="btn-ver">Ver detalle</button>';
+      html += '</div></div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function buscar() {
+    var nombre = document.getElementById('buscador').value;
+    var estado = document.getElementById('estado').value;
+    var url = urlBase + '?';
+    if (nombre) url += 'name=' + nombre + '&';
+    if (estado) url += 'status=' + estado;
+    cargarPersonajes(url);
+  }
+
+  function verPersonaje(id) {
+    localStorage.setItem('personajeId', id);
+    window.location.href = 'personaje.html';
+  }
+
+  cargarPersonajes(urlBase);
+</script>
+
+</body>
+</html>
